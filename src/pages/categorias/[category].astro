@@ -6,26 +6,26 @@ import { validateCategory } from "../../lib/validateCategory";
 import { getCollection } from "astro:content";
 import { sortPostsByDate } from "../../lib/sortPostsByDate";
 import Article from "../../components/Article.astro";
+import { techCategoryValues } from "../../categories";
+
+export function getStaticPaths() {
+  return techCategoryValues.map((category) => ({
+    params: { category: category.toLowerCase() },
+  }));
+}
 
 const { category } = Astro.params;
 
-if (!category) {
-  throw new Error("Category not provided");
-}
-
-const [categoryName, error] = validateCategory(category);
+const [categoryName] = validateCategory(category!);
 
 if (!categoryName) {
-  return new Response(null, {
-    status: 404,
-    statusText: "Not Found",
-  });
+  throw new Error(`Unknown category: ${category}`);
 }
 
 const icon = getIcon(categoryName);
 
 const articles = await getCollection("blog", ({ data }) => {
-  return data.category.toLowerCase().includes(category.toLowerCase());
+  return data.category.toLowerCase().includes(categoryName.toLowerCase());
 });
 
 const sortedArticles = sortPostsByDate(articles);

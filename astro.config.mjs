@@ -7,18 +7,11 @@ import icon from "astro-icon";
 
 import react from "@astrojs/react";
 
-import vercel from "@astrojs/vercel";
-
 // https://astro.build/config
 export default defineConfig({
+  site: "https://lugp.dev",
   server: { port: 3000 },
   integrations: [tailwind(), icon(), react()],
-  output: "server",
-  adapter: vercel({
-    webAnalytics: {
-      enabled: true,
-    },
-  }),
   image: {
     domains: ["res.cloudinary.com"],
   },

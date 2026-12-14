@@ -23,7 +23,7 @@ The first version used Next.js, with a custom editor for writing posts. Building
 - **Typed content:** every post's frontmatter is validated with a [Zod schema](src/content/config.ts).
 - **Categories:** pages are generated from a single [typed list](src/categories.ts), and unknown categories return a 404.
 - **Search:** filters posts by title, description or category.
-- **Rendering:** server-side rendering on Vercel, with article pages prerendered at build time.
+- **Rendering:** fully static output, deployed to GitHub Pages at [lugp.dev](https://lugp.dev) on every push to `main`.
 - **View transitions** between pages, using Astro's client router.
 - **Optimized images** through `astro:assets`.
 
@@ -35,7 +35,7 @@ The first version used Next.js, with a custom editor for writing posts. Building
 | Styling   | Tailwind CSS, Iconify (astro-icon) |
 | Testing   | Vitest, Cypress                    |
 | CI        | GitHub Actions                     |
-| Hosting   | Vercel (with Web Analytics)        |
+| Hosting   | GitHub Pages                       |
 
 ## Getting started
 
