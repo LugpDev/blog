@@ -1,27 +1,24 @@
 ---
 import { getCollection } from "astro:content";
-import type { CollectionEntry } from "astro:content";
 
 import Layout from "../../layouts/Layout.astro";
 import Article from "../../components/Article.astro";
 import ArticleNotFound from "../../components/ArticleNotFound.astro";
-import { handleSearchParams } from "../../lib/handleSearchParams";
 import { sortPostsByDate } from "../../lib/sortPostsByDate";
 
-const search = Astro.url.searchParams.get("q");
-
-const posts = await getCollection("blog", (data: CollectionEntry<"blog">) =>
-  handleSearchParams(data, search),
-);
-
-const sortedPosts = sortPostsByDate(posts);
+const sortedPosts = sortPostsByDate(await getCollection("blog"));
 ---
 
 <Layout>
-  {
-    sortedPosts.length > 0 ? (
-      <div class="section-padding articles-grid pt-11 pb-20">
-        {sortedPosts.map(({ data, slug }: CollectionEntry<"blog">) => (
+  <div class="section-padding articles-grid pt-11 pb-20" id="articles-list">
+    {
+      sortedPosts.map(({ data, slug }) => (
+        <div
+          class="contents"
+          data-title={data.title}
+          data-description={data.description}
+          data-category={data.category}
+        >
           <Article
             title={data.title}
             date={data.date}
@@ -29,10 +26,37 @@ const sortedPosts = sortPostsByDate(posts);
             description={data.description}
             slug={slug}
           />
-        ))}
-      </div>
-    ) : (
-      <ArticleNotFound />
-    )
-  }
+        </div>
+      ))
+    }
+  </div>
+
+  <div id="articles-not-found" hidden>
+    <ArticleNotFound />
+  </div>
 </Layout>
+
+<script>
+  import type { CollectionEntry } from "astro:content";
+  import { handleSearchParams } from "../../lib/handleSearchParams";
+
+  // The site is static, so the ?q= filter has to run in the browser
+  document.addEventListener("astro:page-load", () => {
+    const list = document.querySelector<HTMLElement>("#articles-list");
+    const notFound = document.querySelector<HTMLElement>("#articles-not-found");
+    if (!list || !notFound) return;
+
+    const query = new URLSearchParams(location.search).get("q");
+    let matches = 0;
+
+    list.querySelectorAll<HTMLElement>("[data-title]").forEach((item) => {
+      const post = { data: item.dataset } as unknown as CollectionEntry<"blog">;
+      const isMatch = handleSearchParams(post, query);
+      item.style.display = isMatch ? "contents" : "none";
+      if (isMatch) matches++;
+    });
+
+    list.hidden = matches === 0;
+    notFound.hidden = matches > 0;
+  });
+</script>
